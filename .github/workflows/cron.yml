@@ -1,0 +1,39 @@
+---
+name: Cron
+'on':
+  schedule:
+  - cron: 0 * * * *
+jobs:
+  cron:
+    name: Cron
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Run Docker CI
+      uses: akerl/.github/actions/base-docker@main
+    - name: Generate Github token
+      id: app-auth
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ secrets.APP_CLIENT_ID }}
+        private-key: ${{ secrets.APP_PRIVATE_KEY }}
+        permission-contents: write
+        permission-pull-requests: write
+    - name: Push empty commit and open PR
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.app-auth.outputs.token }}
+      run: |
+        set -euo pipefail
+        branch="cron/$(date -u +%Y-%m-%d-%H%M%S)"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git switch -c "$branch"
+        git commit --allow-empty -m "Scheduled rebuild: $branch"
+        git push origin "$branch"
+        gh pr create \
+          --base "${{ github.event.repository.default_branch }}" \
+          --head "$branch" \
+          --title "Scheduled rebuild: $branch" \
+          --body "Automated empty commit to trigger a rebuild."
