@@ -26,7 +26,6 @@ jobs:
       with:
         github_token: ${{ steps.app-auth.outputs.token }}
         tag_prefix: 'v'
-        force_bump: true
     - name: Post to hook-exporter
       uses: akerl/.github/actions/hook-exporter@main
       with:
