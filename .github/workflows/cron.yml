@@ -36,4 +36,5 @@ jobs:
           --base "${{ github.event.repository.default_branch }}" \
           --head "$branch" \
           --title "Scheduled rebuild: $branch" \
+          --label mergewhenready \
           --body "Automated empty commit to trigger a rebuild."
